@@ -56,7 +56,10 @@ jobs:
           p.write_text(s)
           PY
 
-      - name: Get dependencies - name: Fix Android plugin compile SDK
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Fix Android plugin compile SDK
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -82,8 +85,7 @@ jobs:
                   print("Fixed:", p)
           PY
 
-
-        run: flutter pub get
+      
 
       - name: Build APK
         run: flutter build apk --release
