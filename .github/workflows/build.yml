@@ -1,0 +1,43 @@
+
+name: Build Anti-Snooze APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip -q anti_snooze_alarm_project.zip -d /tmp/project
+          cp -a /tmp/project/anti_snooze_alarm/. .
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Create Android project
+        run: flutter create --platforms=android --org com.antisnooze .
+
+      - name: Configure permissions
+        run: python3 tool/prepare_android.py
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Anti-Snooze-Alarm-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
