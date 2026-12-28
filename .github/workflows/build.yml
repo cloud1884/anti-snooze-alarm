@@ -57,6 +57,32 @@ jobs:
           PY
 
       - name: Get dependencies
+        
+      - name: Fix Android plugin compile SDK
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path.home() / ".pub-cache"
+          files = list(root.rglob(
+              "android_alarm_manager_plus*/android/build.gradle*"
+          ))
+
+          if not files:
+              raise SystemExit("Plugin Gradle file not found")
+
+          for p in files:
+              s = p.read_text()
+              s, n = re.subn(
+                  r'(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?).*$',
+                  r'\g<1>35',
+                  s
+              )
+              if n:
+                  p.write_text(s)
+                  print("Fixed:", p)
+
         run: flutter pub get
 
       - name: Build APK
